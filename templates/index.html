@@ -1,0 +1,80 @@
+{% extends "menu.html" %}
+
+{% block page_content %}
+<main>
+	<section>
+		<h1>Olá, {% if name %}{{ name }}{% else %}Estranho{% endif %}</h1>
+		<p>
+			{% if known %}
+				Happy to see you again!
+			{% else %}
+				Pleased to meet you!
+			{% endif %}
+		</p>
+		<form method='POST' class="form-group required">
+			{{ form.hidden_tag() }}
+			{{ form.name.label(class_="control-label") }}
+			{{ form.name(class_="form-control", placeholder='Digite o seu nome') }}
+			<br>
+			{{ form.role.label(class_="control-label") }}
+			{{ form.role(class_="form-control") }}
+			<br>
+			{{ form.submit(class_="btn btn-default") }}
+		</form>
+	</section>
+	<section>
+		<h2>Relação de usuários cadastrados</h2>
+		<p>Quantidade: {{ number_users }}</p>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Nome do usuário</th>
+					<th>Função</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for user in user_list %}
+					<tr>
+						<td>{{ user.username }}</td>
+						<td>{{ user.role.name }}</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</section>
+	<section>
+		<h2>Relação de funções cadastrados</h2>
+		<p>Quantidade: {{ number_roles }}</p>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Funções</th>
+					<th>Usuários</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for role in roles_list %}
+					<tr>
+						<td>{{ role.name }}</td>
+						<td>
+							{% set ns = namespace(cnt=0) %}
+							<ol>
+								{% for user in user_list %}
+									{% if user.role.name == role.name %}
+										{% set ns.cnt = ns.cnt + 1 %}
+										<ti>{{ ns.cnt }}. {{ user.username }}</ti>
+										<br>
+									{% endif %}
+								{% endfor %}
+								{% if ns.cnt == 0 %}
+									<ti>Nenhum usuário.</ti>
+								{% endif %}
+							</ol>
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</section>
+</main>
+{% endblock %}
